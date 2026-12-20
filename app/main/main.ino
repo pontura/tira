@@ -13,6 +13,9 @@
 #include "TiraPaint.h"
 #include "Left2Dead.h"
 #include "Metegol.h"
+#include "BeachVolley.h"
+#include "Racers.h"
+#include "Cars.h"
 
 #define LED_PIN     25
 #define NUM_LEDS    144
@@ -20,7 +23,7 @@
 #define LED_TYPE    WS2812B
 #define COLOR_ORDER GRB
 
-#define GAME_COUNT  7
+#define GAME_COUNT  10
 #define MENU_RETURN_MS 2000   // mantener SW 2s en-juego para volver al menú
 #define JOYSTICK_TIMEOUT_MS 2000  // sin paquetes en este lapso = joystick apagado/desconectado
 
@@ -65,7 +68,7 @@ bool displayOK = false;
 const char* gameNames[GAME_COUNT] = {
   "Left2Dead", "TiraTenis", "TiraZombies",
   "TiraColors", "TiraHero", "TiraPaint",
-  "Metegol"
+  "Metegol", "BeachVolley", "Racers", "Cars"
 };
 MainMenu    mainMenu(&display, gameNames, GAME_COUNT, leds, NUM_LEDS);
 GameBase*   currentGame = nullptr;
@@ -98,6 +101,9 @@ void switchGame(int idx) {
     case 4: currentGame = new TiraHero(leds, NUM_LEDS, &display);    break;
     case 5: currentGame = new TiraPaint(leds, NUM_LEDS, &display);   break;
     case 6: currentGame = new Metegol(leds, NUM_LEDS, &display);     break;
+    case 7: currentGame = new BeachVolley(leds, NUM_LEDS, &display); break;
+    case 8: currentGame = new Racers(leds, NUM_LEDS, &display);      break;
+    case 9: currentGame = new Cars(leds, NUM_LEDS, &display);        break;
   }
   if (displayOK) {
     char title[24];

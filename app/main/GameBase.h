@@ -34,4 +34,6 @@ protected:
   void sendJoystickSound(const char* rtttl)                    { SoundManager::sendToJoysticks(rtttl); }
   void sendJoystickSoundToPlayer(int player, const char* rtttl){ SoundManager::sendToPlayer(player, rtttl); }
   void stopSound()                         { SoundManager::stop(); }
+  void playTone(unsigned int freq)         { SoundManager::tone(freq); }
+  void stopTone()                          { SoundManager::noTone(); }
 };

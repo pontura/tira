@@ -50,3 +50,11 @@ void SoundManager::stop() {
 bool SoundManager::isPlaying() {
   return rtttl::isPlaying();
 }
+
+void SoundManager::tone(unsigned int freq) {
+  rtttl::tone(BUZZER_PIN, freq);
+}
+
+void SoundManager::noTone() {
+  rtttl::noTone(BUZZER_PIN);
+}

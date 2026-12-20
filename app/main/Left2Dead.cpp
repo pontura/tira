@@ -30,6 +30,43 @@ static CRGB enemyCharColor(char c, CRGB greenColor) {
   return dark;  // '0'
 }
 
+static CRGB lerpColor(CRGB a, CRGB b, float t) {
+  t = constrain(t, 0.0f, 1.0f);
+  return CRGB(
+    (uint8_t)(a.r + (b.r - a.r) * t),
+    (uint8_t)(a.g + (b.g - a.g) * t),
+    (uint8_t)(a.b + (b.b - a.b) * t)
+  );
+}
+
+// Color de un LED del zombie, cross-fadeado entre el patrón del momento actual
+// y el del siguiente a medida que pasa el tiempo dentro del momento (t: 0 recién
+// creció, 1 a punto de crecer de nuevo) — así cada escalón de crecimiento se ve
+// como una transición de color, no un salto duro. Un LED que todavía no forma
+// parte del patrón actual pero sí del siguiente funde desde negro (transparente)
+// hacia su color; uno cuyo carácter cambia de un patrón a otro (p.ej. G→R) funde
+// entre esos 2 colores. En el último momento (sin "siguiente") no hay nada que
+// fundir, se muestra tal cual.
+static CRGB enemyLedColor(const L2D_Enemy& z, int center, int led, CRGB greenColor, unsigned long growMs) {
+  int stageIdx = z.stage - 1;
+  const char* curPattern = ENEMY_PATTERNS[stageIdx];
+  int curLen    = (int)strlen(curPattern);
+  int curStart  = center - (curLen - 1) / 2;
+  int offCur    = led - curStart;
+  CRGB curColor = (offCur >= 0 && offCur < curLen) ? enemyCharColor(curPattern[offCur], greenColor) : CRGB::Black;
+
+  if (z.stage >= L2D_ENEMY_STAGES) return curColor;  // último momento: no hay próximo con el cual fundir
+
+  const char* nextPattern = ENEMY_PATTERNS[stageIdx + 1];
+  int nextLen    = (int)strlen(nextPattern);
+  int nextStart  = center - (nextLen - 1) / 2;
+  int offNext    = led - nextStart;
+  CRGB nextColor = (offNext >= 0 && offNext < nextLen) ? enemyCharColor(nextPattern[offNext], greenColor) : CRGB::Black;
+
+  float t = growMs > 0 ? (float)(millis() - z.lastGrow) / (float)growMs : 1.0f;
+  return lerpColor(curColor, nextColor, t);
+}
+
 Left2Dead::Left2Dead(CRGB* leds, int numLeds, U8G2* display)
   : GameBase(leds, numLeds, display) {}
 
@@ -526,6 +563,8 @@ void Left2Dead::renderFrame() {
   if (playerActive[0]) aimedEnemy[0] = findEnemyAt((int)roundf(pos[0]));
   if (playerActive[1]) aimedEnemy[1] = findEnemyAt((int)roundf(pos[1]));
 
+  unsigned long growMs = currentGrowMs();
+
   // Zombies: se dibujan de más nuevo a más viejo, así el más viejo queda
   // "arriba" (pisa a los más nuevos) cuando dos se superponen en la tira.
   // Uno en advertencia se pinta sólido rojo en vez de su patrón de colores.
@@ -550,13 +589,31 @@ void Left2Dead::renderFrame() {
       if      (aimedEnemy[0] == enemyIdx) greenColor = CRGB::Orange;
       else if (aimedEnemy[1] == enemyIdx) greenColor = CRGB::Blue;
 
-      const char* pattern = ENEMY_PATTERNS[z.stage - 1];
-      int len   = (int)strlen(pattern);
-      int start = enemyPos(z) - (len - 1) / 2;
-      for (int j = 0; j < len; j++) {
+      int center = enemyPos(z);
+
+      if (z.warning) {
+        int len   = (int)strlen(ENEMY_PATTERNS[z.stage - 1]);
+        int start = center - (len - 1) / 2;
+        for (int j = 0; j < len; j++) {
+          int led = start + j;
+          if (led < 0 || led >= numLeds) continue;
+          setLed(led, CRGB::Red);
+        }
+        continue;
+      }
+
+      // Abarca el span más ancho entre el patrón actual y el siguiente (al
+      // que está creciendo), así se alcanzan a pintar también los LEDs que
+      // todavía no son parte del patrón actual pero sí del próximo — esos
+      // funden desde negro hacia su color en vez de aparecer de golpe.
+      int curLen   = (int)strlen(ENEMY_PATTERNS[z.stage - 1]);
+      int nextLen  = (z.stage < L2D_ENEMY_STAGES) ? (int)strlen(ENEMY_PATTERNS[z.stage]) : curLen;
+      int spanLen  = max(curLen, nextLen);
+      int start    = center - (spanLen - 1) / 2;
+      for (int j = 0; j < spanLen; j++) {
         int led = start + j;
         if (led < 0 || led >= numLeds) continue;
-        setLed(led, z.warning ? CRGB::Red : enemyCharColor(pattern[j], greenColor));
+        setLed(led, enemyLedColor(z, center, led, greenColor, growMs));
       }
     }
   }

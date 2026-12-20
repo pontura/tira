@@ -14,6 +14,16 @@
 #define SHIFT_STEPS      10   // LEDs desplazados hacia el oponente en un match
 #define SHIFT_STEP_MS    20   // ms por paso del desplazamiento (10 pasos = 200ms)
 
+// Efecto "chicle" tras una penalidad (disparo que matchea mal): la mitad de
+// la tira a la que se le suman los bloques pulsa, sutil, como si se inflara y
+// desinflara hasta estabilizarse, en vez de cambiar seco. Como nscale8 solo
+// puede atenuar (no hay forma de "brillar más" que el color real), el pulso
+// oscila entre el brillo pleno y un leve apagón, amortiguándose hasta volver
+// a brillo normal al final de la ventana.
+#define TC_PENALTY_WOBBLE_MS         800   // duración total del efecto
+#define TC_PENALTY_WOBBLE_CYCLES     3.0f  // cantidad de pulsos (inflar/desinflar) en esa ventana
+#define TC_PENALTY_WOBBLE_AMPLITUDE   70   // atenuación máxima en el pico del primer pulso (de 255), decayendo a 0
+
 // Gesto de disparo: sacudida brusca de muñeca en tiltY
 #define TC_FIRE_THRESHOLD   6500  // delta raw tiltY entre frames para reconocer gesto de disparo (en cualquier dirección)
 #define TC_FIRE_COOLDOWN_MS  400  // ms mínimo entre disparos consecutivos
@@ -98,6 +108,8 @@ private:
   int           shiftRemaining;
   int           shiftDir;
   unsigned long lastShift;
+
+  unsigned long penaltyWobbleStart[2]; // millis() de la última penalidad por lado (0=izq/P1, 1=der/P2); 0 = sin efecto activo
 
   GoPhase       goPhase;
   int           goBlinkCount;

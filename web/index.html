@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIRA — Manifiesto</title>
+<meta name="description" content="TIRA: videojuegos en una sola dimensión. Una línea de luz, sonido escrito en código y partidas cortas cara a cara.">
+<style>
+  :root {
+    --bg: #050505;
+    --fg: #f2f2f2;
+    --dim: #8a8a8a;
+    --faint: #2a2a2a;
+    --red: #ff2a2a;
+    --blue: #2a5bff;
+    --led-off: #151515;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  /* ── La tira ─────────────────────────────────────────────────────── */
+  .strip {
+    display: flex;
+    gap: 3px;
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+  }
+  .strip i {
+    flex: 0 0 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--led-off);
+  }
+
+  /* ── Portada ─────────────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    padding: 24px 16px;
+  }
+  .hero header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .hero .title {
+    align-self: end;
+    padding-bottom: 28px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(56px, 15vw, 220px);
+    line-height: .85;
+    letter-spacing: -.05em;
+    font-weight: 800;
+  }
+  .hero .tagline {
+    margin: 18px 0 0;
+    font-family: var(--mono);
+    font-size: clamp(13px, 1.6vw, 16px);
+    color: var(--dim);
+    max-width: 46ch;
+  }
+  .hero .scroll {
+    align-self: end;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* ── Secciones ───────────────────────────────────────────────────── */
+  section {
+    padding: 120px 16px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 0 0 48px;
+  }
+
+  /* ── Manifiesto ──────────────────────────────────────────────────── */
+  .preamble {
+    font-size: clamp(22px, 3vw, 36px);
+    line-height: 1.2;
+    max-width: 30ch;
+    margin: 0 0 96px;
+    font-weight: 300;
+  }
+  .theses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: thesis;
+  }
+  .theses li {
+    counter-increment: thesis;
+    display: grid;
+    grid-template-columns: minmax(48px, 120px) 1fr;
+    gap: 0 24px;
+    padding: 40px 0;
+    border-top: 1px solid var(--faint);
+  }
+  .theses li::before {
+    content: counter(thesis, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--dim);
+    padding-top: .6em;
+  }
+  .theses h2 {
+    margin: 0;
+    font-size: clamp(34px, 7vw, 96px);
+    line-height: .92;
+    letter-spacing: -.04em;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .theses p {
+    grid-column: 2;
+    margin: 20px 0 0;
+    max-width: 52ch;
+    font-size: clamp(16px, 1.5vw, 19px);
+    line-height: 1.5;
+    color: #c8c8c8;
+  }
+  .theses p + p { margin-top: 12px; color: var(--fg); }
+
+  .rules {
+    margin: 96px 0 0;
+    padding-top: 40px;
+    border-top: 1px solid var(--faint);
+  }
+  .rules-intro {
+    margin: 0 0 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .rules ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px 40px;
+  }
+  .rules li {
+    font-size: clamp(16px, 1.5vw, 19px);
+    line-height: 1.45;
+    color: #c8c8c8;
+  }
+  .rules strong {
+    display: block;
+    color: var(--fg);
+    font-size: clamp(18px, 1.8vw, 22px);
+    letter-spacing: -.01em;
+  }
+
+  .closing {
+    margin: 96px 0 0;
+    font-size: clamp(34px, 7vw, 96px);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+  }
+  .closing + .signature { margin-top: 24px; }
+
+  .signature {
+    margin: 96px 0 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--dim);
+  }
+
+  /* ── Texto corrido ───────────────────────────────────────────────── */
+  .prose {
+    max-width: 62ch;
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: #d6d6d6;
+  }
+  .prose p { margin: 0 0 1.2em; }
+
+  /* ── Juegos ──────────────────────────────────────────────────────── */
+  .games {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .games li {
+    display: grid;
+    grid-template-columns: minmax(140px, 260px) 1fr;
+    gap: 8px 24px;
+    padding: 24px 0;
+    border-top: 1px solid var(--faint);
+  }
+  .games h3 {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 28px);
+    letter-spacing: -.02em;
+  }
+  .games p {
+    margin: 0;
+    color: #c8c8c8;
+    line-height: 1.5;
+    max-width: 60ch;
+  }
+  .games .strip { grid-column: 1 / -1; margin-top: 12px; }
+
+  /* ── Materia ─────────────────────────────────────────────────────── */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--faint);
+    border: 1px solid var(--faint);
+  }
+  .specs div {
+    background: var(--bg);
+    padding: 28px 24px;
+  }
+  .specs dt {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+  .specs dd {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  footer {
+    padding: 64px 16px 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  footer .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  footer a {
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px solid var(--faint);
+  }
+  footer a:hover,
+  footer a:focus-visible { border-bottom-color: var(--fg); }
+
+  /* ── Videos ──────────────────────────────────────────────────────── */
+  figure { margin: 0; }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #000;
+  }
+  .video-wide figcaption {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .video-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 64px;
+    align-items: start;
+  }
+
+  @media (max-width: 640px) {
+    section { padding: 80px 16px; }
+    .theses li { grid-template-columns: 1fr; }
+    .theses li::before { padding: 0 0 12px; }
+    .theses p { grid-column: 1; }
+    .video-row { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
+    .games li { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <header>
+    <span>TIRA</span>
+    <span>Manifiesto</span>
+  </header>
+
+  <div class="title">
+    <h1>TIRA</h1>
+    <p class="tagline">Videojuegos en una sola dimensión, reducidos a su forma base. Una línea de luz, sonido escrito en código y dos personas, una al lado de la otra.</p>
+  </div>
+
+  <div>
+    <div class="strip" data-pattern="portada" aria-hidden="true"></div>
+    <p class="scroll">↓ Leer el manifiesto</p>
+  </div>
+</div>
+
+<section id="manifiesto" aria-labelledby="manifiesto-label">
+  <p class="label" id="manifiesto-label">Manifiesto</p>
+
+  <p class="preamble">Los videojuegos se llenaron de cosas. Luces, efectos, diálogos, menús, tutoriales. Yo quiero sacarlas. Esto es lo que creo:</p>
+
+  <ol class="theses">
+    <li>
+      <div>
+        <h2>Una sola dimensión</h2>
+        <p>El mundo me cabe en una línea. Renuncio al plano, a la profundidad, al píxel cuadrado.</p>
+        <p>Si algo no entra en una línea, no le hace falta al juego.</p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>El arte está<br>en la base</h2>
+        <p>Para mí el arte de un videojuego está en su forma base: la regla, el gesto, la tensión entre dos jugadores. Hoy se innova en el condimento y se repite el plato: copias de copias, disfrazadas de piezas originales.</p>
+        <p>Yo vuelvo al plato.</p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Primero restar</h2>
+        <p>Mi trabajo empieza quitando: personajes, escenarios, textos, menús. Recién cuando llego al hueso del gameplay, construyo. Y construyo con lo mínimo.</p>
+        <p>La pregunta no es qué agregar, sino qué es lo último que no se puede sacar.</p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Cero interfaz</h2>
+        <p>Nada entre vos y el juego. Ni un texto que leer, ni una interfaz caprichosa que aprender. Un botón y ya estás jugando, con el cerebro entero puesto en dominar una sola acción.</p>
+        <p>Patear a tiempo. Soltar en la curva. Volver a intentarlo.</p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Luz y sonido,<br>nada más</h2>
+        <p>La luz es la única imagen: un punto que viaja es una pelota. El sonido no se graba, se escribe en código. Contra la sobresaturación de estímulos, lo mínimo indispensable.</p>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Cortito.<br>Cara a cara</h2>
+        <p>Partidas de diez minutos, deportivas, con el otro al lado. Se grita, se festeja, se pierde mirando a la cara. Como los juegos de antes de la era moderna, donde las reglas se entendían mirando.</p>
+      </div>
+    </li>
+  </ol>
+
+  <p class="preamble closing">Menos es más.</p>
+
+  <p class="signature">— TIRA</p>
+</section>
+
+<section id="en-juego" aria-labelledby="en-juego-label">
+  <p class="label" id="en-juego-label">En juego</p>
+
+  <figure class="video-wide">
+    <video src="videos/TIRA_metegol.mp4" muted loop playsinline controls preload="metadata"></video>
+    <figcaption>Metegol, en el mueble.</figcaption>
+  </figure>
+
+  <div class="video-row">
+    <figure>
+      <video src="videos/TIRA_juego_01.mp4" muted loop playsinline controls preload="metadata"></video>
+    </figure>
+    <figure>
+      <video src="videos/TIRA_juego_02_no-audio.mp4" muted loop playsinline controls preload="metadata"></video>
+    </figure>
+    <figure>
+      <video src="videos/TIRA_juego_03.mp4" muted loop playsinline controls preload="metadata"></video>
+    </figure>
+  </div>
+</section>
+
+<section id="proyecto" aria-labelledby="proyecto-label">
+  <p class="label" id="proyecto-label">El proyecto</p>
+  <div class="prose">
+    <p>TIRA es una consola de videojuegos que no tiene pantalla. Tiene una tira de luz de dos metros, un parlante y dos controles inalámbricos que se manejan con el movimiento de la mano.</p>
+    <p>Los juegos están llevados a su mínima expresión. Un partido de tenis es una pelota de luz que viaja entre dos jugadores. Un metegol es rojo contra azul, con un botón por línea de jugadores. Una invasión zombie es movimiento y reacción. No es una limitación del hardware: es una decisión. Cuando se saca todo lo accesorio, lo que queda es el juego en estado puro.</p>
+    <p>Cuando nadie juega, la línea sigue ahí: se queda mostrando patrones de luz en la pared, como un objeto más del espacio.</p>
+  </div>
+</section>
+
+<section id="juegos" aria-labelledby="juegos-label">
+  <p class="label" id="juegos-label">Los juegos</p>
+  <ul class="games">
+    <li>
+      <h3>Metegol</h3>
+      <p>Rojo contra azul. Cada botón patea a una línea de jugadores. Gana el primero en meter cinco.</p>
+      <div class="strip" data-pattern="metegol" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Tenis</h3>
+      <p>Una pelota de luz va y viene entre los dos extremos. Saque, golpe y globo, con un giro de muñeca.</p>
+      <div class="strip" data-pattern="tenis" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Beach Volley</h3>
+      <p>Dos contra dos sobre la misma línea. Cada control maneja a un equipo entero.</p>
+      <div class="strip" data-pattern="volley" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Left2Dead</h3>
+      <p>Defensa compartida. Los zombies crecen desde los bordes; hay que eliminarlos antes de que lleguen.</p>
+      <div class="strip" data-pattern="zombies" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Colors</h3>
+      <p>Un duelo de colores: cada jugador dispara el suyo contra el del rival hasta cubrir la línea.</p>
+      <div class="strip" data-pattern="colors" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Ringtones</h3>
+      <p>Las notas de una melodía bajan por la línea y hay que tocarlas a tiempo. El ritmo es el escenario.</p>
+      <div class="strip" data-pattern="hero" aria-hidden="true"></div>
+    </li>
+    <li>
+      <h3>Cars</h3>
+      <p>Dos autos, la misma pista, un solo botón. Las curvas se toman con el dedo apretado; el resto, a fondo.</p>
+      <div class="strip" data-pattern="cars" aria-hidden="true"></div>
+    </li>
+  </ul>
+</section>
+
+<section id="materia" aria-labelledby="materia-label">
+  <p class="label" id="materia-label">Materia</p>
+  <dl class="specs">
+    <div><dt>Imagen</dt><dd>Una tira de LEDs de 2 metros, de 144 a 288 puntos de luz.</dd></div>
+    <div><dt>Sonido</dt><dd>Un parlante y tonos generados en tiempo real. Ningún archivo de audio.</dd></div>
+    <div><dt>Control</dt><dd>Joysticks inalámbricos con giroscopio y dos botones. O botones fijos en el mueble.</dd></div>
+    <div><dt>Cerebro</dt><dd>Un microcontrolador (ESP32 o Raspberry Pi Pico). Sin sistema operativo, sin carga.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <span>TIRA</span>
+  <nav class="contact" aria-label="Contacto">
+    <a href="mailto:pontura@gmail.com">pontura@gmail.com</a>
+    <a href="https://github.com/pontura" target="_blank" rel="noopener">github.com/pontura</a>
+    <a href="https://www.linkedin.com/in/agust%C3%ADn-pontura-3308b745/" target="_blank" rel="noopener">linkedin</a>
+  </nav>
+  <span>Una línea. Dos jugadores. Nada más.</span>
+</footer>
+
+<script>
+  // Las tiras de la página son solo divs: un <i> por LED, pintados a mano.
+  // Mismo espíritu que el hardware: todo lo que se ve es un punto prendido.
+  (function () {
+    var RED = [255, 42, 42], BLUE = [42, 91, 255], WHITE = [255, 255, 255], GREEN = [40, 220, 90], OFF = [21, 21, 21];
+    var LED = 11; // 8px de LED + 3px de separación
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function rgb(c, k) {
+      k = k === undefined ? 1 : k;
+      return 'rgb(' + Math.round(OFF[0] + (c[0] - OFF[0]) * k) + ',' +
+                      Math.round(OFF[1] + (c[1] - OFF[1]) * k) + ',' +
+                      Math.round(OFF[2] + (c[2] - OFF[2]) * k) + ')';
+    }
+
+    function build(el) {
+      var n = Math.max(12, Math.floor((el.clientWidth + 3) / LED));
+      el.innerHTML = '';
+      var leds = [];
+      for (var i = 0; i < n; i++) { var d = document.createElement('i'); el.appendChild(d); leds.push(d); }
+      return leds;
+    }
+
+    // Cada patrón devuelve, para un tiempo t (segundos) y n LEDs, un array de
+    // [color, intensidad] por LED.
+    var patterns = {
+      // Portada: una pelota blanca rebota entre un jugador rojo y uno azul.
+      portada: function (t, n) {
+        var out = [];
+        var span = n - 5, period = 2.4;
+        var ph = (t % period) / period;
+        var x = 2 + (ph < .5 ? ph * 2 : 2 - ph * 2) * span;
+        for (var i = 0; i < n; i++) {
+          var c = OFF, k = 0;
+          if (i <= 1) { c = RED; k = x < 4 ? 1 : .35; }
+          else if (i >= n - 2) { c = BLUE; k = x > n - 5 ? 1 : .35; }
+          var d = Math.abs(i - x);
+          if (d < 4) { c = WHITE; k = Math.max(k, 1 - d / 4); }
+          out.push([c, k]);
+        }
+        return out;
+      },
+      metegol: function (t, n) {
+        var out = [], players = 8;
+        var ball = (Math.sin(t * 1.3) * .45 + .5) * (n - 1);
+        for (var i = 0; i < n; i++) out.push([OFF, 0]);
+        for (var p = 0; p < players; p++) {
+          var pos = Math.round(1 + p * (n - 3) / (players - 1));
+          var team = [1, 1, 0, 1, 0, 1, 0, 0][p] ? RED : BLUE;
+          out[pos] = [team, .9];
+        }
+        var b = Math.round(ball); out[b] = [WHITE, 1];
+        return out;
+      },
+      tenis: function (t, n) {
+        var out = [], ph = (t % 1.8) / 1.8;
+        var x = (ph < .5 ? ph * 2 : 2 - ph * 2) * (n - 1);
+        for (var i = 0; i < n; i++) {
+          var d = Math.abs(i - x);
+          out.push(d < 3 ? [WHITE, 1 - d / 3] : (i === 0 ? [RED, .8] : i === n - 1 ? [BLUE, .8] : [OFF, 0]));
+        }
+        return out;
+      },
+      volley: function (t, n) {
+        var out = [], mid = Math.floor(n / 2), ph = (t % 2.2) / 2.2;
+        var x = (ph < .5 ? ph * 2 : 2 - ph * 2) * (n - 1);
+        for (var i = 0; i < n; i++) {
+          var c = OFF, k = 0;
+          if (i === mid) { c = WHITE; k = .35; }
+          if (i === 1 || i === 4) { c = RED; k = .8; }
+          if (i === n - 2 || i === n - 5) { c = BLUE; k = .8; }
+          var d = Math.abs(i - x);
+          if (d < 2.5) { c = WHITE; k = 1 - d / 2.5; }
+          out.push([c, k]);
+        }
+        return out;
+      },
+      zombies: function (t, n) {
+        var out = [], g = (t % 3) / 3, reach = Math.floor(g * n * .35);
+        for (var i = 0; i < n; i++) {
+          var fromEdge = Math.min(i, n - 1 - i);
+          out.push(fromEdge < reach ? [GREEN, .25 + .75 * (1 - fromEdge / Math.max(1, reach))] : (i === Math.floor(n / 2) ? [WHITE, .9] : [OFF, 0]));
+        }
+        return out;
+      },
+      colors: function (t, n) {
+        var out = [], front = (Math.sin(t * .9) * .35 + .5) * n;
+        for (var i = 0; i < n; i++) {
+          var edge = Math.abs(i - front) < 1;
+          out.push(edge ? [WHITE, 1] : (i < front ? [RED, .7] : [BLUE, .7]));
+        }
+        return out;
+      },
+      cars: function (t, n) {
+        var out = [], speed = 12, off = t * speed;
+        for (var i = 0; i < n; i++) {
+          var v = i + off, k = 0, c = OFF;
+          if (Math.floor(v) % 5 === 0) { c = [255, 200, 40]; k = .35; }
+          var seg = Math.floor(v / 40) % 2 === 1 && (v % 40) < 10;
+          if (seg) { c = WHITE; k = .25; }
+          out.push([c, k]);
+        }
+        out[3] = [WHITE, 1];
+        return out;
+      }
+    };
+    // Hero (ritmo): notas que caen hacia una base que late.
+    patterns.hero = function (t, n) {
+      var out = [], beat = (t % .5) / .5, base = n - 3;
+      for (var i = 0; i < n; i++) out.push([OFF, 0]);
+      out[base] = [BLUE, 1 - beat * .7];
+      for (var k = 0; k < 5; k++) {
+        var x = ((t * 18 + k * n / 5) % n);
+        var len = 1 + (k % 3);
+        for (var j = 0; j < len; j++) {
+          var p = Math.floor(x) - j;
+          if (p >= 0 && p < n && p !== base) out[p] = [k % 2 ? RED : BLUE, .8];
+        }
+      }
+      return out;
+    };
+
+    var strips = [];
+    function setup() {
+      strips = [];
+      document.querySelectorAll('.strip[data-pattern]').forEach(function (el) {
+        strips.push({ leds: build(el), fn: patterns[el.dataset.pattern] });
+      });
+    }
+
+    function paint(t) {
+      strips.forEach(function (s) {
+        var frame = s.fn(t, s.leds.length);
+        for (var i = 0; i < s.leds.length; i++) s.leds[i].style.background = rgb(frame[i][0], frame[i][1]);
+      });
+    }
+
+    setup();
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { setup(); paint(reduce ? 1.1 : performance.now() / 1000); }, 150);
+    });
+
+    if (reduce) { paint(1.1); return; }
+    (function loop(now) { paint(now / 1000); requestAnimationFrame(loop); })(performance.now());
+  })();
+</script>
+<script>
+  // Los videos arrancan solos (sin sonido) cuando entran en pantalla y se
+  // pausan al salir, para no reproducir los 4 a la vez. Con "reducir
+  // movimiento" activado no arrancan solos: quedan los controles.
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var p = e.target.play(); if (p && p.catch) p.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('#en-juego video').forEach(function (v) { io.observe(v); });
+  })();
+</script>
+</body>
+</html>

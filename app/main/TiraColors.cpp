@@ -43,6 +43,8 @@ void TiraColors::begin() {
   lastParticleUpdate = millis();
   shiftRemaining = 0;
   shiftDir       = 0;
+  penaltyWobbleStart[0] = 0;
+  penaltyWobbleStart[1] = 0;
   gameOver       = false;
   loser          = 0;
   goPhase        = GO_NONE;
@@ -350,6 +352,7 @@ void TiraColors::spawnNextLed() {
 void TiraColors::addPenalty(int player, CRGB color) {
   spawnAccel = constrain(spawnAccel - SPAWN_ACCEL_MATCH, 0.0f, MAX_SPAWN_ACCEL);
   sendJoystickSoundToPlayer(player, SND_ERROR);
+  penaltyWobbleStart[player - 1] = millis();  // dispara el efecto "chicle" en toda su mitad (ver renderFrame)
   int center     = spawnCenter;
   int leftStart  = center - 2;
   int rightStart = center + 2;
@@ -444,6 +447,25 @@ void TiraColors::renderFrame() {
     if (leds[i] == CRGB::Black) leds[i] = dimP1;
   for (int i = center + 2; i < numLeds; i++)
     if (leds[i] == CRGB::Black) leds[i] = dimP2;
+
+  // Efecto "chicle" tras una penalidad: la mitad afectada pulsa sutilmente
+  // (brillo pleno → leve atenuación → brillo pleno, unas pocas veces),
+  // amortiguándose hasta asentarse en brillo normal. Solo toca el contenido
+  // ya copiado del buffer, nunca el buffer en sí.
+  for (int half = 0; half < 2; half++) {
+    if (penaltyWobbleStart[half] == 0) continue;
+    unsigned long elapsed = millis() - penaltyWobbleStart[half];
+    if (elapsed >= TC_PENALTY_WOBBLE_MS) { penaltyWobbleStart[half] = 0; continue; }
+
+    float t      = (float)elapsed / (float)TC_PENALTY_WOBBLE_MS;  // 0..1
+    float decay  = 1.0f - t;                                      // se amortigua hasta 0
+    float wobble = fabsf(sinf(t * TC_PENALTY_WOBBLE_CYCLES * 2.0f * PI)) * decay;  // 0..1
+    uint8_t scale = (uint8_t)constrain(255.0f - wobble * TC_PENALTY_WOBBLE_AMPLITUDE, 0.0f, 255.0f);
+
+    int lo = (half == 0) ? 0           : center + 2;
+    int hi = (half == 0) ? center - 2  : numLeds - 1;
+    for (int i = lo; i <= hi; i++) leds[i].nscale8(scale);
+  }
 
   for (int i = 0; i < MAX_SHOTS; i++) {
     if (!shots[i].active) continue;

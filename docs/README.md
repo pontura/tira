@@ -12,7 +12,10 @@ Orden del menú en la tira:
 | 4 | [TiraColors](TiraColors.md) | Duelo de colores: cada player dispara su color contra el del rival |
 | 5 | [TiraHero](TiraHero.md) | Guitar Hero en la tira, al ritmo de una melodía RTTTL |
 | 6 | [TiraPaint](TiraPaint.md) | Lienzo compartido: cada player pinta la tira con el color de su control |
-| 7 | [Metegol](Metegol.md) | Metegol 6v6, amarillo contra cian: cada botón patea a un grupo de jugadores |
+| 7 | [Metegol](Metegol.md) | Metegol 6v6, rojo contra azul: cada botón patea a un grupo de jugadores |
+| 8 | [BeachVolley](BeachVolley.md) | Vóley playa 2v2 sobre la base de TiraTenis: cada control maneja un equipo |
+| 9 | [Racers](Racers.md) | En construcción: pista infinita representada por color, hay que igualar el color del auto al de cada curva |
+| 10 | [Cars](Cars.md) | En construcción: pista infinita, manejo puro de velocidad con pedal de aceleración y freno |
 
 ## Controles físicos del joystick
 
